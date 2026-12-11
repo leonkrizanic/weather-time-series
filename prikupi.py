@@ -1,3 +1,8 @@
+import csv
+from datetime import datetime, timezone
+import os
+import requests
+
 domena = ".".join(["api", "open-meteo", "com"])
 url = f"https://{domena}/v1/forecast"
 
