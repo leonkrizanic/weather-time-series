@@ -1,10 +1,5 @@
-import csv
-from datetime import datetime, timezone
-import os
-import requests
-
-# Spajamo adresu iz dijelova da se ne skrati pri kopiranju
-url = "https://" + "https://open-meteo.com" + "/v1/forecast"
+domena = ".".join(["api", "open-meteo", "com"])
+url = f"https://{domena}/v1/forecast"
 
 parametri = {
     "latitude": 45.4375,
