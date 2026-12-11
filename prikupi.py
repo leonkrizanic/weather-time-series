@@ -3,15 +3,14 @@ from datetime import datetime, timezone
 import os
 import requests
 
-# Koordinate za Petrinju (možeš promijeniti u bilo koji grad)
-URL = "https://open-meteo.com"
+# Spajamo adresu iz dijelova da se ne skrati pri kopiranju
+url = "https://" + "https://open-meteo.com" + "/v1/forecast"
+
 parametri = {
     "latitude": 45.4375,
     "longitude": 16.2900,
     "current": "temperature_2m,relative_humidity_2m,surface_pressure",
 }
-
-
 
 odgovor = requests.get(url, params=parametri, timeout=10).json()
 trenutno = odgovor["current"]
