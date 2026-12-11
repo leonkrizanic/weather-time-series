@@ -1,0 +1,35 @@
+name: Prikupi podatke svaki sat
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Pokreće se svaki puni sat
+  workflow_dispatch:    # Omogućuje i ručno pokretanje jednim klikom
+
+permissions:
+  contents: write       # Dopušta skripti da zapiše nove podatke u repozitorij
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preuzmi repozitorij
+        uses: actions/checkout@v4
+
+      - name: Postavi Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instaliraj requests
+        run: pip install requests
+
+      - name: Pokreni skriptu
+        run: python prikupi.py
+
+      - name: Spremi nove podatke u CSV
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add podaci.csv
+          git commit -m "Dodan novi mjerni podatak" || exit 0
+          git push
