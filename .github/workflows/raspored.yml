@@ -2,11 +2,15 @@ name: Prikupi podatke svaki sat
 
 on:
   schedule:
-    - cron: '0 * * * *' # Pokreće se svaki puni sat
-  workflow_dispatch:    # Omogućuje i ručno pokretanje jednim klikom
+    - cron: '0 * * * *'
+  workflow_dispatch:
 
 permissions:
-  contents: write       # Dopušta skripti da zapiše nove podatke u repozitorij
+  contents: write
+
+concurrency:
+  group: prikupljanje-podataka
+  cancel-in-progress: false
 
 jobs:
   run-script:
@@ -14,6 +18,8 @@ jobs:
     steps:
       - name: Preuzmi repozitorij
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Postavi Python
         uses: actions/setup-python@v5
@@ -28,8 +34,14 @@ jobs:
 
       - name: Spremi nove podatke u CSV
         run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add podaci.csv
-          git commit -m "Dodan novi mjerni podatak" || exit 0
+          if git diff --cached --quiet; then
+            echo "Nema novih podataka za commit."
+            exit 0
+          fi
+          git commit -m "Dodan novi mjerni podatak $(date -u +'%Y-%m-%d %H:%M UTC')"
+          # Ovo je ključno: povuci eventualne promjene prije pusha
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
